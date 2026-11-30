@@ -203,16 +203,11 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
 #dock{gap:10px}
 #soundRow,#mainRow{display:flex;gap:8px;width:100%;max-width:460px}
 #soundRow .cta{height:54px;font-size:14px}
-#ctaTry{flex:1.1}
-#ctaTry svg{width:16px;height:16px}
-#ctaOwn{flex:1}
-#ctaOwn .short{display:none}
-@media (max-width:380px){#ctaOwn .long{display:none}#ctaOwn .short{display:inline}}
+#ctaOwn{flex:1;gap:9px;box-shadow:0 10px 30px rgba(0,0,0,.38)}
 body.listening #soundRow{display:none}
-#mainRow .tab{flex:1;height:50px;font-size:13.5px;gap:7px;padding:0 8px}
-#mainRow #shuffle{flex:none;width:50px;height:50px}
-#mainRow .tab svg{width:18px;height:18px}
-#gradDot{width:18px!important;height:18px!important;flex:none}
+#mainRow .cta{flex:1;height:50px;gap:0;padding:0}                       /* icon-only: names live in aria-label and title */
+#mainRow .cta svg{width:22px;height:22px}
+#gradDot{width:22px!important;height:22px!important;flex:none}
 .cta.secondary.tab[aria-pressed="true"]{background:var(--ink);color:var(--on-ink);box-shadow:none}
 
 /* sheet sits above whatever the dock currently holds, and never runs under the top control */
@@ -411,14 +406,13 @@ body.panel-open #hint{opacity:0;transition:opacity .2s}
 
 <nav id="dock" aria-label="Main">
   <div id="soundRow">
-    <button id="ctaTry" class="cta" type="button"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg><span>Try with sound</span></button>
-    <button id="ctaOwn" class="cta secondary" type="button"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span class="long">Use your own song</span><span class="short">Your song</span></button>
+    <button id="ctaOwn" class="cta" type="button"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>Upload Sound</span></button>
   </div>
   <div id="mainRow">
-    <button class="cta secondary tab" type="button" data-open="form" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 16c3-7 5-9 8-9s5 2 8 9"/><path d="M4 20c3-4 5-5 8-5s5 1 8 5" opacity=".55"/></svg><span>Form</span></button>
-    <button class="cta secondary tab" type="button" data-open="color" aria-pressed="false"><i id="gradDot"></i><span>Color</span></button>
-    <button class="cta secondary tab" type="button" data-open="capture" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.8l1.5-2h4.4l1.5 2h1.8A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.4" r="3.4"/></svg><span>Capture</span></button>
-    <button id="shuffle" class="fab glass" type="button" aria-label="Shuffle everything" title="Shuffle"><svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
+    <button class="cta secondary tab" type="button" data-open="form" aria-pressed="false" aria-label="Form" title="Form"><svg viewBox="0 0 24 24"><path d="M4 16c3-7 5-9 8-9s5 2 8 9"/><path d="M4 20c3-4 5-5 8-5s5 1 8 5" opacity=".55"/></svg></button>
+    <button class="cta secondary tab" type="button" data-open="color" aria-pressed="false" aria-label="Color" title="Color"><i id="gradDot" aria-hidden="true"></i></button>
+    <button class="cta secondary tab" type="button" data-open="capture" aria-pressed="false" aria-label="Capture" title="Capture"><svg viewBox="0 0 24 24"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.8l1.5-2h4.4l1.5 2h1.8A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.4" r="3.4"/></svg></button>
+    <button id="shuffle" class="cta secondary" type="button" aria-label="Shuffle everything" title="Shuffle"><svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
   </div>
 </nav>
 <div id="name" aria-live="polite"><span></span></div>
@@ -1687,7 +1681,6 @@ async function startSample(){
   catch (e){ console.warn(e); loadDemo(); welcome(); }                    /* no offline audio here: the live demo beat */
   sampleBusy = false;
 }
-$('#ctaTry').addEventListener('click', e => { e.stopPropagation(); startSample(); });
 $('#sampleBtn').addEventListener('click', e => { e.stopPropagation(); if (A.sample){ if (!A.playing) play(); return; } startSample(); });
 
 /* capture: image or short video first, details under "More options"; video shows its interval and can be previewed */
@@ -1702,7 +1695,7 @@ function clipPlan(){
 function exInfo(){
   const s = exSize(), song = isSong();
   $('#songOpts').hidden = !song;
-  $('#exInfo').textContent = SIZES[state.size].n + ' · ' + s.w + '×' + s.h + ' · ' + state.fps + ' fps · v41';
+  $('#exInfo').textContent = SIZES[state.size].n + ' · ' + s.w + '×' + s.h + ' · ' + state.fps + ' fps · v42';
   if (song){
     const cp = clipPlan();
     $('#vidSub').textContent = Math.round(cp.len) + ' s of ' + (A.sample ? 'the sample' : 'your song');
