@@ -2,14 +2,11 @@
    node tools/record-controls.js OUT_DIR [DSF=3] [EVERY=1] [f1,f2,... = capture only these frames, then stop]
    Page: zz_rec.html built by tools/make-rec-page.py, served on localhost:8766.
 
-   Choreography (finger dot on every touch):
-     0.7  tap Form                      -> Form panel on Petal (Dusk colours, Amount at Fewer)
-     1.5  drag Amount Fewer -> middle   (Petal 3 -> 6)
-     3.6  tap Color                     -> Color panel on Dusk
-     4.4  flick the swatch strip left; it coasts until Lumen is in view
-     6.15 tap Lumen
-     6.9  tap the gradient              -> panel closes
-     7.7, 8.85, 10.0  swipe down        -> Rays, Bloom, Morphing (the app's backward form gesture)
+   Choreography: one feature per shot of the phone-mockup comp (cuts at 3.67 s and 7.33 s), finger dot on every touch.
+     Shot A (bottom close-up)  0.5 tap Form; 1.3-3.0 drag Amount Fewer -> middle (Petal 3 -> 6)
+     cut 3.67                  the panel closes under the cut (no touch)
+     Shot B (top half)         4.5 and 5.6 swipe left on the gradient -> Fold, Lumen (next colour)
+     Shot C (whole phone)      8.3, 9.4, 10.5 swipe down -> Bloom, Morphing, Silk (previous form); hold to 12 s
    Time: the page clock is paused and moved only by whole-ms steps (exactly 1000 ms per 30 frames), so every
    animation, including the forms' motion (state.loop = 15 s per lap), runs at the live app's speed. */
 const { chromium } = require('playwright');
@@ -33,7 +30,7 @@ const clamp01 = x => Math.max(0, Math.min(1, x));
     #hint,#toast{display:none!important}`});
   await p.evaluate(() => { const d = document.createElement('div'); d.id = 'fdot'; document.body.appendChild(d);
     const t = window.__t; t.state.seed = 7; t.resync();
-    t.setGrid(5, 1, 0); t.setPalette(1, 1, 0);                          /* Petal, Dusk */
+    t.setGrid(t.GRIDS.findIndex(g => g.n === 'Petal'), 1, 0); t.setPalette(t.PALETTES.findIndex(c => c.n === 'Violet'), 1, 0);
     window.__sync = () => { const now = performance.now(); for (const a of document.getAnimations()){ if (a.__v == null){ a.__v = now; a.pause(); } try { a.currentTime = now - a.__v; } catch(e){} } }; });
   await p.clock.runFor(1500);
   await p.evaluate(() => { const t = window.__t; t.state.dens = 3; t.setRange('dens', 3); t.resync(); });   /* Amount at Fewer */
@@ -46,14 +43,12 @@ const clamp01 = x => Math.max(0, Math.min(1, x));
   const ev = [];
   const tap = (t, sel) => ev.push({t, kind:'tap', sel});
   const drag = (t0, t1, sel, f1) => ev.push({t:t0, t1, kind:'drag', sel, f1});
-  const swipe = (t0, t1) => ev.push({t:t0, t1, kind:'swipe'});
-  tap(0.7, '[data-open=form]');
-  drag(1.5, 2.9, '#dens', 0.6);                                          /* 3 -> 6 petals: the middle of the range */
-  tap(3.6, '[data-open=color]');
-  ev.push({t:4.4, t1:4.65, kind:'flick', coast:1.1, tau:.4, sel:'#presets', target:'#presets > :nth-child(18)'});   /* to Lumen */
-  tap(6.15, '#presets > :nth-child(18)');
-  tap(6.9, [W*.5, H*.3]);                                               /* tap the gradient: closes the panel */
-  swipe(7.7, 8.05); swipe(8.85, 9.2); swipe(10.0, 10.35);               /* down = previous form */
+  const swipe = (t0, t1, dir) => ev.push({t:t0, t1, kind:'swipe', dir});
+  tap(0.5, '[data-open=form]');
+  drag(1.3, 3.0, '#dens', 0.6);                                          /* 3 -> 6 petals: the middle of the range */
+  ev.push({t:110/FPS, kind:'call', fn:'closePanel'});                    /* under the cut to shot B: no finger */
+  swipe(4.5, 4.8, 'left'); swipe(5.6, 5.9, 'left');                      /* left = next colour: Violet -> Fold -> Lumen */
+  swipe(8.3, 8.65, 'down'); swipe(9.4, 9.75, 'down'); swipe(10.5, 10.85, 'down');   /* down = previous form */
 
   let dot = {x:0, y:0, o:0, s:1};
   for (let f = 0; f < N; f++){
@@ -96,13 +91,16 @@ const clamp01 = x => Math.max(0, Math.min(1, x));
           const o = t < e.t ? (t - (e.t - pre))/pre : t > e.t1 ? 1 - (t - e.t1)/.22 : 1;
           dot = {x, y:g.y, o:Math.min(1, Math.max(0, o)*1.6), s: t >= e.t && t <= e.t1 ? .88 : 1};
         }
+      } else if (e.kind === 'call'){
+        if (!e.done && t >= e.t){ e.done = true; await p.evaluate(fn => __t[fn](), e.fn); }
       } else if (e.kind === 'swipe'){
-        /* a real pointer drag on the gradient: the app's own gesture code bends the artwork and commits the form */
+        /* a real pointer drag on the gradient: the app's own gesture code bends the artwork and commits the change */
         const pre = .3, post = .3;
         if (t >= e.t - pre && t < e.t1 + post){
-          const k = clamp01((t - e.t)/(e.t1 - e.t));
-          const x = W*.5, y = H*.28 + H*.22*ease(k);
-          if (!e.down && t >= e.t){ e.down = true; await p.mouse.move(x, H*.28); await p.mouse.down(); }
+          const k = clamp01((t - e.t)/(e.t1 - e.t)), v = e.dir === 'down';
+          const a = v ? [W*.5, H*.28] : [W*.74, H*.32], z = v ? [W*.5, H*.50] : [W*.26, H*.32];
+          const x = a[0] + (z[0] - a[0])*ease(k), y = a[1] + (z[1] - a[1])*ease(k);
+          if (!e.down && t >= e.t){ e.down = true; await p.mouse.move(a[0], a[1]); await p.mouse.down(); }
           if (e.down && !e.up) await p.mouse.move(x, y);
           if (e.down && !e.up && t >= e.t1){ e.up = true; await p.mouse.up(); }
           const o = t < e.t ? (t - (e.t - pre))/pre : t > e.t1 ? 1 - (t - e.t1)/post : 1;
@@ -110,7 +108,7 @@ const clamp01 = x => Math.max(0, Math.min(1, x));
         }
       }
     }
-    const active = ev.some(e => t >= e.t - .35 && t < (e.t1 || e.t) + .35);
+    const active = ev.some(e => e.kind !== 'call' && t >= e.t - .35 && t < (e.t1 || e.t) + .35);
     if (!active) dot.o = 0;
     await p.evaluate(([d, sc]) => { const el = document.getElementById('fdot'); el.style.transform = `translate(${d.x}px,${d.y}px) scale(${d.s})`; el.style.opacity = d.o;
       if (sc) document.querySelector(sc[0]).scrollLeft = sc[1]; window.__sync(); }, [dot, scroll]);

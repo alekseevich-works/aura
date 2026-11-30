@@ -461,7 +461,6 @@ const GRIDS = [
   {n:'Silk',    id:14, min:1,  max:12, dens:7,  v:.50, pix:0, style:0},
   {n:'Morphing',id:11, min:1,  max:12, dens:4,  v:.60, pix:0, style:2},
   {n:'Bloom',   id:9,  min:2,  max:14, dens:8,  v:.80, pix:0, style:1},
-  {n:'Rays',    id:6,  min:4,  max:48, dens:14, v:.50, pix:0, style:1},
   {n:'Petal',   id:17, min:3,  max:8,  dens:5,  v:.40, pix:0, style:0},
   {n:'Horizon', id:19, min:1,  max:12, dens:5,  v:.45, pix:0, style:0}
 ];
@@ -570,20 +569,7 @@ void main(){
   float N = floor(u_dens + 0.5);
   vec3 col;
 
-  if (u_grid == 6) {                /* Rays: sunburst wedges, each lit from its centre line */
-    vec2 ca = (uv - 0.5)*vec2(asp, 1.0);
-    float r = length(ca);
-    float k = max(2.0, 2.0*floor(N*0.5));
-    float aa = atan(ca.y, ca.x)/TAU + 0.5;
-    float sa = aa*k;
-    float sid = floor(sa);
-    float tri = abs(fract(sa) - 0.5)*2.0;
-    float cid = mod(sid, k) + 1.0;
-    float g = tri*0.3*u_spread + aa + r*(0.03 + 0.3*u_var*u_var) + h11(cid)*u_var*0.5 + 0.3*mod(sid, 2.0);
-    col = palette(g + motion(cid, r));
-    col *= mix(0.6, 1.0, smoothstep(0.0, 0.3, r));
-
-  } else if (u_grid == 9) {                /* Bloom: mirrored, warped flame lobes */
+  if (u_grid == 9) {                /* Bloom: mirrored, warped flame lobes */
     float mx = abs(uv.x - 0.5)*2.0;
     vec2 p = vec2(mx*asp*2.4, uv.y*2.0)*(0.6 + N*0.14) + vec2(h11(3.0), h11(5.0))*30.0;
     float ph = TAU*t*L;
@@ -1695,7 +1681,7 @@ function clipPlan(){
 function exInfo(){
   const s = exSize(), song = isSong();
   $('#songOpts').hidden = !song;
-  $('#exInfo').textContent = SIZES[state.size].n + ' · ' + s.w + '×' + s.h + ' · ' + state.fps + ' fps · v42';
+  $('#exInfo').textContent = SIZES[state.size].n + ' · ' + s.w + '×' + s.h + ' · ' + state.fps + ' fps · v43';
   if (song){
     const cp = clipPlan();
     $('#vidSub').textContent = Math.round(cp.len) + ' s of ' + (A.sample ? 'the sample' : 'your song');

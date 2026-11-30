@@ -44,7 +44,7 @@ if '--local-fonts' in sys.argv:
 @font-face{font-family:"Geist Mono";src:url(fonts/GeistMono.woff2) format("woff2");font-weight:100 900;font-display:block}
 </style>""" + html[j:]
 
-hook = """window.__t = {state, resync, lookSnap, restoreLook, closePanel, setGrid, setPalette, setRange,      /* recorder hook (inside the app's IIFE) */
+hook = """window.__t = {state, resync, lookSnap, restoreLook, closePanel, setGrid, setPalette, setRange, GRIDS, PALETTES,      /* recorder hook (inside the app's IIFE) */
   phase: () => phase,
   jump: d => { phase = (phase + d) % 1; window.__outOff = -d; }};
 })();
