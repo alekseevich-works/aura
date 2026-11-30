@@ -6,7 +6,7 @@
      Shot A (bottom close-up)  0.5 tap Form; 1.3-3.0 drag Amount Fewer -> middle (Petal 3 -> 6)
      cut 3.67                  the panel closes under the cut (no touch)
      Shot B (top half)         4.5 and 5.6 swipe left on the gradient -> Fold, Lumen (next colour)
-     Shot C (whole phone)      8.3, 9.4, 10.5 swipe down -> Bloom, Morphing, Silk (previous form); hold to 12 s
+     Shot C (whole phone)      8.3, 9.4 swipe down -> Bloom, Morphing (previous form); hold Morphing to 12 s
    Time: the page clock is paused and moved only by whole-ms steps (exactly 1000 ms per 30 frames), so every
    animation, including the forms' motion (state.loop = 15 s per lap), runs at the live app's speed. */
 const { chromium } = require('playwright');
@@ -48,7 +48,7 @@ const clamp01 = x => Math.max(0, Math.min(1, x));
   drag(1.3, 3.0, '#dens', 0.6);                                          /* 3 -> 6 petals: the middle of the range */
   ev.push({t:110/FPS, kind:'call', fn:'closePanel'});                    /* under the cut to shot B: no finger */
   swipe(4.5, 4.8, 'left'); swipe(5.6, 5.9, 'left');                      /* left = next colour: Violet -> Fold -> Lumen */
-  swipe(8.3, 8.65, 'down'); swipe(9.4, 9.75, 'down'); swipe(10.5, 10.85, 'down');   /* down = previous form */
+  swipe(8.3, 8.65, 'down'); swipe(9.4, 9.75, 'down');                  /* down = previous form: Bloom, Morphing */
 
   let dot = {x:0, y:0, o:0, s:1};
   for (let f = 0; f < N; f++){

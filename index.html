@@ -49,7 +49,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:3
 #logo{position:fixed;z-index:30;animation:fadeIn .5s ease-in backwards}
 #dock{animation:fadeIn .5s ease-in 2.6s backwards}
 .intro-done #dock{animation:none}
-.intro-done #brandmsg,.intro-done #hint{display:none}
+.intro-done #brandmsg{display:none}
 #brandmsg{position:fixed;inset:0;z-index:41;display:grid;place-items:center;pointer-events:none;opacity:0;animation:brandIO 2.2s both .4s}
 #brandmsg svg{width:35vw;height:auto;filter:drop-shadow(0 2px 18px rgba(0,0,0,.38))}
 @keyframes brandIO{0%{opacity:0;animation-timing-function:ease-in}23%{opacity:1}77%{opacity:1;animation-timing-function:ease-out}100%{opacity:0}}
@@ -87,24 +87,21 @@ body.tray-open #tools{max-height:90px;opacity:1;transform:none;pointer-events:au
 .cta svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .cta[aria-pressed="true"]{background:var(--glass);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}
 
-/* onboarding hint */
-#hint{position:fixed;inset:0;z-index:40;display:grid;place-items:center;pointer-events:none;transition:opacity .35s}
-#hint.gone{opacity:0}
-.hintcard{grid-area:1/1;display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 28px 20px;border-radius:30px;opacity:0;animation:hintInOut 1.6s ease both;text-align:center;max-width:78vw;
-  background:rgba(14,12,22,.5);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);border:1px solid var(--glass-line)}
-.hintcard.h1{animation-delay:2.8s}
-.hintcard.h2{animation-delay:4.4s}
-@keyframes hintInOut{0%{opacity:0;transform:translateY(10px) scale(.97)}31%{opacity:1;transform:none}69%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px) scale(.99)}}
-.hg{position:relative;width:96px;height:96px;color:var(--ink)}
-.hg svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.hg .dot{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 7px rgba(255,255,255,.18)}
-.h1 .dot{animation:dotV 1.1s ease-in-out infinite alternate}
-.h2 .dot{animation:dotH 1.1s ease-in-out infinite alternate}
-@keyframes dotV{from{transform:translateY(16px)}to{transform:translateY(-16px)}}
-@keyframes dotH{from{transform:translateX(-16px)}to{transform:translateX(16px)}}
-.hint-t{font-weight:600;font-size:17px;color:var(--ink)}
-.hint-s{font:500 11px/1.4 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-dim);max-width:230px}
-@media (prefers-reduced-motion:reduce){.hg .dot{animation:none!important}}
+/* onboarding film: the controls promo with three captions; any touch, click, wheel or key ends it */
+#onb{position:fixed;inset:0;z-index:58;display:grid;place-items:center;outline:none;background:rgba(4,3,8,.86);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  opacity:0;transition:opacity .4s ease;pointer-events:none;cursor:pointer}
+#onb[hidden]{display:none}
+#onb.on{opacity:1;pointer-events:auto}
+#onbBox{position:relative;height:min(calc(100dvh - 48px),calc((100vw - 32px)*2.174));aspect-ratio:1206/2622;border-radius:34px;overflow:hidden;background:#000;box-shadow:0 30px 90px rgba(0,0,0,.55)}
+#onbVid{display:block;width:100%;height:100%;object-fit:cover}
+#onbCap{position:absolute;left:0;right:0;top:16.5%;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
+#onbCapT{padding:11px 20px;border-radius:999px;background:rgba(14,12,22,.55);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);
+  border:1px solid var(--glass-line);font:600 17px/1.2 var(--font-ui);color:var(--ink);white-space:nowrap;opacity:0;transform:translateY(8px);transition:opacity .35s ease,transform .35s ease}
+#onbCap.on #onbCapT{opacity:1;transform:none}
+#onbSkip{border:0;background:none;padding:6px 10px;font:500 11px/1.4 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-dim);text-shadow:0 1px 8px rgba(0,0,0,.5);pointer-events:auto}
+@media (max-aspect-ratio:11/20){                         /* phones: the film fills the screen, edge to edge */
+  #onb{background:#000;-webkit-backdrop-filter:none;backdrop-filter:none}
+  #onbBox{width:100vw;height:100dvh;aspect-ratio:auto;border-radius:0;box-shadow:none}}
 
 .row[hidden],.h[hidden]{display:none}
 .chips.locked{opacity:.38;pointer-events:none}
@@ -302,18 +299,6 @@ body.ui-off.listening #stage{cursor:none}
 #undo.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #undoBtn{border:0;border-radius:999px;background:var(--ink);color:var(--on-ink);padding:9px 14px;font:600 12.5px/1 var(--font-ui)}
 
-/* onboarding: step by step, answers to real gestures; never blocks the artwork */
-.intro-done #hint{display:grid!important}
-#hint{transition:none}
-.hintcard{animation:none!important;opacity:0;transform:translateY(10px) scale(.97);transition:opacity .45s ease,transform .45s ease;position:relative;pointer-events:none}
-.hintcard.on{opacity:1;transform:none}
-.hskip{position:absolute;top:8px;right:10px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:var(--ink);font-size:17px;line-height:1;pointer-events:auto;padding:0}
-.hg .ok{opacity:0;transition:opacity .25s;stroke-width:5}
-.hintcard.done .hg>svg:first-child,.hintcard.done .dot{opacity:0;transition:opacity .2s}
-.hintcard.done .ok{opacity:1}
-.hintcard .hint-s{transition:color .2s}
-.hintcard.done .hint-s{color:var(--ink)}
-body.panel-open #hint{opacity:0;transition:opacity .2s}
 </style>
 
 <canvas id="stage" aria-label="Generated gradient"></canvas>
@@ -328,7 +313,7 @@ body.panel-open #hint{opacity:0;transition:opacity .2s}
   <button id="tbTrack" type="button" aria-label="Sound: choose a track"><span id="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="tbTitle"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg></button>
   <button id="tbPlay" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path id="tbIcon" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
 </div>
-<button id="helpBtn" class="corner glass" type="button" aria-label="Show gesture tips" title="Gesture tips"><svg viewBox="0 0 24 24"><path d="M9.6 9.2a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.9v.4"/><circle cx="12" cy="17.2" r=".6"/></svg></button>
+<button id="helpBtn" class="corner glass" type="button" aria-label="How it works" title="How it works"><svg viewBox="0 0 24 24"><path d="M9.6 9.2a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.9v.4"/><circle cx="12" cy="17.2" r=".6"/></svg></button>
 <button id="fsBtn" class="corner glass" type="button" aria-label="Full screen" aria-pressed="false" title="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 <div id="np" aria-live="polite"><span class="k">Now playing</span><b id="npTitle"></b></div>
 
@@ -420,11 +405,14 @@ body.panel-open #hint{opacity:0;transition:opacity .2s}
 <div id="toast" class="glass" role="status"></div>
 <div id="undo" class="glass" role="status"><span>Shuffled</span><button id="undoBtn" type="button">Undo</button></div>
 <div id="brandmsg" aria-hidden="true"><svg viewBox="50 58 340 144"><path d="M114.3 118.055C110.999 118.055 107.995 117.676 105.29 116.919C102.638 116.161 100.392 115.025 98.5519 113.509C96.7119 111.994 95.3318 110.127 94.4118 107.908C93.4918 105.635 93.113 103.011 93.2754 100.034L100.338 98.654C100.175 101.901 100.717 104.472 101.961 106.366C103.206 108.206 104.938 109.559 107.157 110.425C109.375 111.236 111.811 111.642 114.463 111.642C117.223 111.642 119.577 111.291 121.525 110.587C123.473 109.883 124.961 108.882 125.99 107.583C127.072 106.285 127.613 104.742 127.613 102.956C127.613 100.846 126.937 99.1952 125.584 98.0046C124.285 96.814 122.553 95.894 120.388 95.2446C118.278 94.541 116.005 93.9457 113.57 93.4587C111.188 92.9175 108.834 92.2951 106.507 91.5916C104.234 90.8881 102.151 89.9951 100.257 88.9128C98.3625 87.7763 96.8201 86.3151 95.6295 84.5292C94.493 82.7433 93.9248 80.4974 93.9248 77.7915C93.9248 74.7068 94.7095 72.028 96.2789 69.755C97.8483 67.4279 100.067 65.615 102.935 64.3162C105.858 63.0173 109.321 62.3679 113.326 62.3679C117.223 62.3679 120.659 62.9903 123.636 64.235C126.612 65.4797 128.912 67.3738 130.536 69.9174C132.213 72.4068 132.971 75.5186 132.809 79.2527L125.746 80.6327C125.909 78.6845 125.692 76.9798 125.097 75.5186C124.556 74.0033 123.69 72.7586 122.499 71.7844C121.363 70.7562 119.983 69.9985 118.359 69.5115C116.736 68.9703 114.923 68.6997 112.92 68.6997C110.539 68.6997 108.483 69.0785 106.751 69.8362C105.019 70.5397 103.666 71.5409 102.692 72.8397C101.772 74.0845 101.312 75.5727 101.312 77.3045C101.312 79.4151 101.961 81.0657 103.26 82.2563C104.613 83.4469 106.372 84.3669 108.537 85.0163C110.755 85.6657 113.11 86.261 115.599 86.8022C117.98 87.3434 120.307 87.9657 122.58 88.6692C124.853 89.3187 126.937 90.2116 128.831 91.3481C130.725 92.4846 132.213 93.9728 133.296 95.8128C134.432 97.5987 135 99.8717 135 102.632C135 105.879 134.161 108.666 132.484 110.993C130.86 113.266 128.479 115.025 125.34 116.269C122.256 117.46 118.576 118.055 114.3 118.055ZM160.575 118.055C156.733 118.055 153.27 117.244 150.185 115.62C147.154 113.942 144.746 111.48 142.96 108.233C141.228 104.932 140.362 100.846 140.362 95.9752C140.362 91.1046 141.255 87.0457 143.041 83.7986C144.827 80.5515 147.235 78.1162 150.266 76.4927C153.297 74.815 156.679 73.9762 160.413 73.9762C164.201 73.9762 167.611 74.815 170.641 76.4927C173.672 78.1704 176.08 80.6598 177.866 83.961C179.652 87.2622 180.545 91.3481 180.545 96.2187C180.545 101.143 179.652 105.229 177.866 108.476C176.134 111.669 173.753 114.078 170.723 115.701C167.746 117.271 164.364 118.055 160.575 118.055ZM160.738 111.967C163.281 111.967 165.446 111.372 167.232 110.181C169.072 108.936 170.479 107.178 171.453 104.905C172.481 102.578 172.996 99.7905 172.996 96.5434C172.996 93.1881 172.481 90.3198 171.453 87.9387C170.425 85.5033 168.964 83.6363 167.07 82.3374C165.176 80.9845 162.903 80.308 160.251 80.308C157.761 80.308 155.57 80.9304 153.675 82.1751C151.835 83.4198 150.401 85.2328 149.373 87.6139C148.399 89.941 147.912 92.701 147.912 95.894C147.912 100.873 149.048 104.796 151.321 107.665C153.594 110.533 156.733 111.967 160.738 111.967ZM201.361 118.055C196.436 118.055 192.838 116.324 190.565 112.86C188.292 109.342 187.155 103.903 187.155 96.5434V75.1127H194.624V96.3811C194.624 101.63 195.3 105.446 196.653 107.827C198.006 110.154 200.225 111.318 203.309 111.318C205.149 111.318 206.8 110.885 208.261 110.019C209.722 109.153 210.94 107.827 211.914 106.041C212.942 104.255 213.727 102.009 214.268 99.3034C214.81 96.5975 215.107 93.4046 215.161 89.7245V75.1127H222.548V96.2999L222.63 117H215.811L216.947 99.8717H216.135C215.594 104.093 214.701 107.556 213.457 110.262C212.212 112.914 210.588 114.889 208.586 116.188C206.638 117.433 204.229 118.055 201.361 118.055ZM231.085 117V95.9752L231.003 75.1127H237.822L236.767 93.7834H237.579C238.012 89.2916 238.824 85.5845 240.014 82.6622C241.259 79.7398 242.936 77.5751 245.047 76.168C247.212 74.7068 249.782 73.9762 252.759 73.9762C257.521 73.9762 261.039 75.6809 263.312 79.0904C265.639 82.4457 266.803 87.641 266.803 94.6763V117H259.334V95.001C259.334 90.0763 258.658 86.4775 257.305 84.2045C255.952 81.8774 253.76 80.7139 250.729 80.7139C248.132 80.7139 245.913 81.5798 244.073 83.3116C242.287 85.0433 240.907 87.641 239.933 91.1046C239.013 94.514 238.553 98.7893 238.553 103.931V117H231.085ZM290.266 118.055C287.181 118.055 284.367 117.271 281.823 115.701C279.334 114.078 277.332 111.642 275.816 108.395C274.355 105.094 273.625 100.954 273.625 95.9752C273.625 91.2669 274.301 87.2892 275.654 84.0422C277.061 80.741 278.982 78.2515 281.418 76.5739C283.907 74.8421 286.802 73.9762 290.103 73.9762C292.972 73.9762 295.407 74.6256 297.409 75.9245C299.412 77.1692 301.008 79.0092 302.199 81.4445C303.444 83.8257 304.337 86.7481 304.878 90.2116H305.771C305.446 87.8304 305.148 85.6657 304.878 83.7174C304.661 81.7151 304.499 79.9021 304.391 78.2786C304.282 76.6551 304.228 75.1398 304.228 73.7327V61.475H311.697L311.534 98.1669L311.778 117H304.878L305.608 103.2H304.796C304.093 106.501 303.092 109.261 301.793 111.48C300.548 113.699 298.952 115.349 297.004 116.432C295.109 117.514 292.863 118.055 290.266 118.055ZM291.889 111.642C294 111.642 295.813 111.155 297.328 110.181C298.898 109.153 300.169 107.854 301.144 106.285C302.118 104.661 302.848 102.983 303.335 101.252C303.822 99.5199 304.066 97.9505 304.066 96.5434V95.894C304.066 94.9199 303.931 93.7834 303.66 92.4846C303.389 91.1857 302.956 89.8598 302.361 88.5069C301.82 87.0998 301.089 85.801 300.169 84.6104C299.249 83.4198 298.113 82.4457 296.76 81.688C295.461 80.9304 293.919 80.5515 292.133 80.5515C289.914 80.5515 287.966 81.201 286.288 82.4998C284.665 83.7445 283.393 85.5575 282.473 87.9387C281.607 90.2657 281.174 93.0257 281.174 96.2187C281.174 99.3034 281.58 102.009 282.392 104.336C283.258 106.663 284.475 108.476 286.045 109.775C287.668 111.02 289.616 111.642 291.889 111.642ZM322.222 117.974C320.599 117.974 319.354 117.595 318.488 116.838C317.622 116.08 317.189 114.916 317.189 113.347C317.189 111.832 317.622 110.695 318.488 109.938C319.354 109.18 320.599 108.801 322.222 108.801C323.9 108.801 325.172 109.18 326.038 109.938C326.903 110.695 327.336 111.832 327.336 113.347C327.336 116.432 325.632 117.974 322.222 117.974ZM54.8295 197V143.423H62.379V197H54.8295ZM71.3072 197V175.975L71.226 155.113H78.0448L76.9895 173.783H77.8013C78.2343 169.292 79.046 165.585 80.2366 162.662C81.4813 159.74 83.159 157.575 85.2696 156.168C87.4343 154.707 90.0049 153.976 92.9814 153.976C97.7438 153.976 101.261 155.681 103.534 159.09C105.861 162.446 107.025 167.641 107.025 174.676V197H99.5567V175.001C99.5567 170.076 98.8803 166.477 97.5273 164.205C96.1744 161.877 93.9826 160.714 90.952 160.714C88.3543 160.714 86.1355 161.58 84.2955 163.312C82.5096 165.043 81.1296 167.641 80.1555 171.105C79.2354 174.514 78.7754 178.789 78.7754 183.931V197H71.3072ZM132.985 197V176.949L132.822 155.113H139.722L138.586 173.783H139.479C139.912 169.183 140.696 165.449 141.833 162.581C142.969 159.659 144.485 157.494 146.379 156.087C148.273 154.68 150.573 153.976 153.279 153.976C156.093 153.976 158.366 154.734 160.098 156.249C161.829 157.71 163.047 159.902 163.751 162.825C164.508 165.747 164.752 169.373 164.481 173.702H165.293C165.672 169.21 166.429 165.53 167.566 162.662C168.757 159.74 170.326 157.575 172.274 156.168C174.277 154.707 176.685 153.976 179.499 153.976C181.664 153.976 183.558 154.382 185.181 155.194C186.805 156.006 188.158 157.25 189.24 158.928C190.377 160.552 191.215 162.608 191.757 165.097C192.298 167.587 192.568 170.509 192.568 173.865V197H185.1V174.92C185.1 171.673 184.83 169.021 184.288 166.965C183.801 164.854 182.99 163.312 181.853 162.337C180.771 161.309 179.364 160.795 177.632 160.795C175.305 160.795 173.302 161.688 171.625 163.474C169.947 165.206 168.675 167.695 167.809 170.942C166.944 174.135 166.484 177.978 166.429 182.469V197H159.124V174.595C159.124 171.51 158.853 168.94 158.312 166.883C157.771 164.827 156.932 163.312 155.795 162.337C154.713 161.309 153.333 160.795 151.655 160.795C149.382 160.795 147.407 161.661 145.729 163.393C144.106 165.07 142.807 167.533 141.833 170.78C140.913 174.027 140.426 177.923 140.372 182.469V197H132.985ZM219.357 198.055C215.515 198.055 212.051 197.244 208.967 195.62C205.936 193.942 203.528 191.48 201.742 188.233C200.01 184.932 199.144 180.846 199.144 175.975C199.144 171.105 200.037 167.046 201.823 163.799C203.609 160.552 206.017 158.116 209.048 156.493C212.079 154.815 215.461 153.976 219.195 153.976C222.983 153.976 226.393 154.815 229.423 156.493C232.454 158.17 234.862 160.66 236.648 163.961C238.434 167.262 239.327 171.348 239.327 176.219C239.327 181.143 238.434 185.229 236.648 188.476C234.916 191.669 232.535 194.078 229.505 195.701C226.528 197.271 223.146 198.055 219.357 198.055ZM219.52 191.967C222.063 191.967 224.228 191.372 226.014 190.181C227.854 188.936 229.261 187.178 230.235 184.905C231.263 182.578 231.777 179.79 231.777 176.543C231.777 173.188 231.263 170.32 230.235 167.939C229.207 165.503 227.746 163.636 225.852 162.337C223.957 160.984 221.685 160.308 219.033 160.308C216.543 160.308 214.352 160.93 212.457 162.175C210.617 163.42 209.183 165.233 208.155 167.614C207.181 169.941 206.694 172.701 206.694 175.894C206.694 180.873 207.83 184.796 210.103 187.665C212.376 190.533 215.515 191.967 219.52 191.967ZM259.275 197.812C255.487 197.812 252.591 196.756 250.589 194.646C248.641 192.481 247.667 189.315 247.667 185.148V161.282H242.228V155.681H244.663C246.449 155.573 247.721 155.086 248.478 154.22C249.236 153.354 249.696 152.055 249.858 150.323L250.345 146.021H254.973V155.113H266.175V161.444H254.973V184.823C254.973 186.934 255.46 188.503 256.434 189.532C257.408 190.506 258.788 190.993 260.574 190.993C261.494 190.993 262.468 190.858 263.496 190.587C264.524 190.316 265.444 189.856 266.256 189.207V196.432C265.011 196.865 263.821 197.189 262.684 197.406C261.548 197.676 260.411 197.812 259.275 197.812ZM272.664 197V155.113H280.132V197H272.664ZM276.398 149.511C274.775 149.511 273.557 149.16 272.745 148.456C271.933 147.753 271.528 146.751 271.528 145.453C271.528 144.154 271.933 143.18 272.745 142.53C273.611 141.881 274.829 141.556 276.398 141.556C277.968 141.556 279.158 141.908 279.97 142.611C280.782 143.261 281.188 144.235 281.188 145.534C281.188 146.779 280.782 147.753 279.97 148.456C279.158 149.16 277.968 149.511 276.398 149.511ZM307.352 198.055C303.51 198.055 300.046 197.244 296.961 195.62C293.931 193.942 291.522 191.48 289.737 188.233C288.005 184.932 287.139 180.846 287.139 175.975C287.139 171.105 288.032 167.046 289.818 163.799C291.604 160.552 294.012 158.116 297.042 156.493C300.073 154.815 303.455 153.976 307.19 153.976C310.978 153.976 314.387 154.815 317.418 156.493C320.449 158.17 322.857 160.66 324.643 163.961C326.429 167.262 327.322 171.348 327.322 176.219C327.322 181.143 326.429 185.229 324.643 188.476C322.911 191.669 320.53 194.078 317.499 195.701C314.523 197.271 311.14 198.055 307.352 198.055ZM307.514 191.967C310.058 191.967 312.223 191.372 314.008 190.181C315.848 188.936 317.256 187.178 318.23 184.905C319.258 182.578 319.772 179.79 319.772 176.543C319.772 173.188 319.258 170.32 318.23 167.939C317.201 165.503 315.74 163.636 313.846 162.337C311.952 160.984 309.679 160.308 307.027 160.308C304.538 160.308 302.346 160.93 300.452 162.175C298.612 163.42 297.178 165.233 296.15 167.614C295.175 169.941 294.688 172.701 294.688 175.894C294.688 180.873 295.825 184.796 298.098 187.665C300.371 190.533 303.51 191.967 307.514 191.967ZM334.419 197V175.975L334.338 155.113H341.156L340.101 173.783H340.913C341.346 169.292 342.158 165.585 343.348 162.662C344.593 159.74 346.271 157.575 348.381 156.168C350.546 154.707 353.117 153.976 356.093 153.976C360.855 153.976 364.373 155.681 366.646 159.09C368.973 162.446 370.137 167.641 370.137 174.676V197H362.668V175.001C362.668 170.076 361.992 166.477 360.639 164.205C359.286 161.877 357.094 160.714 354.064 160.714C351.466 160.714 349.247 161.58 347.407 163.312C345.621 165.043 344.241 167.641 343.267 171.105C342.347 174.514 341.887 178.789 341.887 183.931V197H334.419ZM380.37 197.974C378.746 197.974 377.502 197.595 376.636 196.838C375.77 196.08 375.337 194.916 375.337 193.347C375.337 191.832 375.77 190.695 376.636 189.938C377.502 189.18 378.746 188.801 380.37 188.801C382.048 188.801 383.319 189.18 384.185 189.938C385.051 190.695 385.484 191.832 385.484 193.347C385.484 196.432 383.779 197.974 380.37 197.974Z" fill="#fff"/></svg></div>
-<div id="hint" aria-live="polite">
-  <div class="hintcard h1"><button class="hskip" type="button" aria-label="Hide tips">×</button><div class="hg"><svg viewBox="0 0 96 96"><path d="M34 20 48 7l14 13M34 76l14 13 14-13"/><path d="M48 28v40" opacity=".28"/></svg><i class="dot"></i><svg class="ok" viewBox="0 0 96 96"><path d="M28 50l14 14 26-30"/></svg></div>
-    <div class="hint-t">Swipe up or down</div><div class="hint-s">Browse forms</div></div>
-  <div class="hintcard h2"><button class="hskip" type="button" aria-label="Hide tips">×</button><div class="hg"><svg viewBox="0 0 96 96"><path d="M20 34 7 48l13 14M76 34l13 14-13 14"/><path d="M28 48h40" opacity=".28"/></svg><i class="dot"></i><svg class="ok" viewBox="0 0 96 96"><path d="M28 50l14 14 26-30"/></svg></div>
-    <div class="hint-t">Swipe left or right</div><div class="hint-s">Browse colours</div></div>
+<div id="onb" role="dialog" aria-modal="true" aria-label="How AURA works" tabindex="-1" hidden>
+  <div id="onbBox">
+    <video id="onbVid" muted playsinline preload="none" disablepictureinpicture aria-hidden="true">
+      <source src="onboarding.webm" type='video/webm; codecs="vp9"'>
+      <source src="onboarding.mp4" type="video/mp4">
+    </video>
+    <div id="onbCap"><div id="onbCapT" aria-live="polite"></div><button id="onbSkip" type="button">Tap anywhere to skip</button></div>
+  </div>
 </div>
 
 <script>
@@ -1208,7 +1196,6 @@ function setGrid(gi, dir, s, src){
   state.dens = Math.max(g.min, Math.min(g.max, Math.round(g.min + f*(g.max - g.min)))); state.var = v; state.pix = 0;
   setRange('dens', state.dens); setRange('var', state.var);
   resync(); refreshLabels(); kick(0, -dir, s); beginHandover(from, [0, -dir]); announce(g.n);
-  if (src === 'gesture') onbGesture('y');
 }
 function nextGrid(dir, s, src){ setGrid(state.grid + dir, dir, s, src); }
 let lastLookPi = 0;
@@ -1217,7 +1204,6 @@ function setPalette(pi, dir, s, src){
   const from = snapState();
   state.palIdx = pi; state.palName = PALETTES[pi].n; state.palCustom = false; state.pal = PALETTES[pi].c.slice(); lastLookPi = pi;
   syncPal(); resync(); refreshLabels(); kick(-dir, 0, s); beginHandover(from, [-dir, 0]); announce(PALETTES[pi].n, 900);
-  if (src === 'gesture') onbGesture('x');
 }
 function nextLook(dir, s, src){ setPalette((state.palIdx >= 0 ? state.palIdx : lastLookPi) + dir, dir, s, src); }
 let gp = null;
@@ -1301,41 +1287,58 @@ if (!(fsRoot.requestFullscreen || fsRoot.webkitRequestFullscreen)) $('#fsBtn').h
   resize();
 }));
 
-/* introduction: "Sound. In motion." on the first visit only; then gesture tips that answer what you do:
-   vertical tip -> a real vertical swipe -> acknowledged -> pause -> horizontal tip -> a real horizontal swipe -> done.
-   Tips never block the artwork, can be hidden any time, and come back from the "?" button. */
+/* Onboarding film (tools/record-controls.js renders it): plays once after the first-visit title, and again from "?".
+   Three captions follow the film; any touch, click, wheel or key ends it. Reduced motion: only from "?". */
 const firstVisit = store.get('visited') !== '1'; store.set('visited', '1');
-const ONB = {step:0, timers:[]};
-const hcard = n => document.querySelector('.hintcard.h' + n);
-const HINT_SUB = {1:'Browse forms', 2:'Browse colours'};
-function onbClear(){ ONB.timers.forEach(clearTimeout); ONB.timers = []; }
-function onbShow(n){ [1, 2].forEach(i => { const c = hcard(i); if (c) c.classList.toggle('on', i === n); }); }
-function onbStart(delay){
-  onbClear(); ONB.step = 0; onbShow(0);
-  [1, 2].forEach(i => { const c = hcard(i); if (c){ c.classList.remove('done'); c.querySelector('.hint-s').textContent = HINT_SUB[i]; } });
-  ONB.timers.push(setTimeout(() => { ONB.step = 1; onbShow(1); }, delay || 0));
+const ONB_CUES = [[0.3, 3.5, 'Tap Form to shape it'], [4.2, 7.2, 'Swipe sideways for new colours'], [8.0, 11.2, 'Swipe up or down for new forms']];
+const onb = {el:$('#onb'), vid:$('#onbVid'), cap:$('#onbCap'), txt:$('#onbCapT'), open:false, cue:-1, from:null, wait:0};
+function onbCue(){
+  const t = onb.vid.currentTime, i = ONB_CUES.findIndex(c => t >= c[0] && t < c[1]);
+  if (i === onb.cue) return;
+  onb.cue = i;
+  if (i < 0){ onb.cap.classList.remove('on'); return; }
+  onb.txt.textContent = ONB_CUES[i][2]; requestAnimationFrame(() => onb.cap.classList.add('on'));
 }
-function onbFinish(){ onbClear(); ONB.step = 0; onbShow(0); store.set('hints', 'done'); }
-function onbGesture(axis){
-  if (ONB.step === 1 && axis === 'y'){
-    ONB.step = 2; const c = hcard(1); c.classList.add('done'); c.querySelector('.hint-s').textContent = 'Nice, a new form';
-    ONB.timers.push(setTimeout(() => onbShow(0), 1100));
-    ONB.timers.push(setTimeout(() => { ONB.step = 3; onbShow(2); }, 2300));
-  } else if (ONB.step === 3 && axis === 'x'){
-    ONB.step = 4; const c = hcard(2); c.classList.add('done'); c.querySelector('.hint-s').textContent = 'Lovely, new colours';
-    ONB.timers.push(setTimeout(onbFinish, 1300));
-  }
+function onbPlay(from){
+  if (onb.open) return;
+  onb.open = true; onb.cue = -1; onb.from = from || null; onb.cap.classList.remove('on');
+  closePanel();
+  const v = onb.vid;
+  if (v.preload !== 'auto'){ v.preload = 'auto'; v.load(); }
+  try { v.currentTime = 0; } catch(e){}
+  onb.el.hidden = false;
+  v.addEventListener('playing', () => { if (!onb.open) return; clearTimeout(onb.wait); onb.el.classList.add('on'); onb.el.focus({preventScroll:true}); }, {once:true});
+  const pr = v.play(); if (pr) pr.catch(() => onbEnd(false));
+  clearTimeout(onb.wait); onb.wait = setTimeout(() => { if (onb.open && !onb.el.classList.contains('on')) onbEnd(false); }, 8000);
 }
-$$('.hskip').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); onbFinish(); }));
-$('#helpBtn').addEventListener('click', e => { e.stopPropagation(); closePanel(); onbStart(150); });
+function onbEnd(seen){
+  if (!onb.open) return;
+  onb.open = false; clearTimeout(onb.wait);
+  if (seen !== false) store.set('hints', 'done');
+  onb.el.classList.remove('on'); onb.cap.classList.remove('on');
+  setTimeout(() => { if (!onb.open){ onb.el.hidden = true; onb.vid.pause(); } }, 420);
+  if (onb.from) onb.from.focus({preventScroll:true});
+}
+onb.vid.addEventListener('timeupdate', onbCue);
+onb.vid.addEventListener('ended', () => onbEnd(true));
+onb.el.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); onbEnd(true); });
+onb.el.addEventListener('click', e => e.stopPropagation());
+$('#onbSkip').addEventListener('click', e => { e.stopPropagation(); onbEnd(true); });
+addEventListener('keydown', e => { if (!onb.open) return; e.preventDefault(); e.stopImmediatePropagation(); onbEnd(true); }, true);
+addEventListener('wheel', () => { if (onb.open) onbEnd(true); }, {capture:true, passive:true});
+/* the page is still usable while the film loads; a touch on it then means "not now" */
+addEventListener('pointerdown', e => { if (onb.open && !onb.el.classList.contains('on') && !onb.el.contains(e.target)) onbEnd(false); }, true);
+$('#helpBtn').addEventListener('click', e => { e.stopPropagation(); onbPlay($('#helpBtn')); });
 (function(){
   const root = document.documentElement;
-  if (!firstVisit){ root.classList.add('intro-done'); if (store.get('hints') !== 'done') onbStart(1200); return; }
+  const auto = store.get('hints') !== 'done' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (auto){ onb.vid.preload = 'auto'; onb.vid.load(); }                  /* fetch the film while the title plays */
+  if (!firstVisit){ root.classList.add('intro-done'); if (auto) setTimeout(() => onbPlay(), 900); return; }
   let done = false;
-  const end = () => { if (done) return; done = true; root.classList.add('intro-done'); const b = document.getElementById('brandmsg'); if (b) b.remove(); };
+  const end = () => { if (done) return; done = true; root.classList.add('intro-done'); const b = document.getElementById('brandmsg'); if (b) b.remove();
+    if (auto) setTimeout(() => onbPlay(), 250); };
   ['pointerdown', 'wheel', 'keydown'].forEach(ev => addEventListener(ev, end, {once:true, capture:true, passive:true}));
   setTimeout(end, 2800);
-  onbStart(3000);
 })();
 
 ['pix', 'steps'].forEach(id => { const el = $('#' + id); if (el) el.parentElement.hidden = true; });
@@ -1681,7 +1684,7 @@ function clipPlan(){
 function exInfo(){
   const s = exSize(), song = isSong();
   $('#songOpts').hidden = !song;
-  $('#exInfo').textContent = SIZES[state.size].n + ' · ' + s.w + '×' + s.h + ' · ' + state.fps + ' fps · v43';
+  $('#exInfo').textContent = SIZES[state.size].n + ' · ' + s.w + '×' + s.h + ' · ' + state.fps + ' fps · v44';
   if (song){
     const cp = clipPlan();
     $('#vidSub').textContent = Math.round(cp.len) + ' s of ' + (A.sample ? 'the sample' : 'your song');
